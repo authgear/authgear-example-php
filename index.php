@@ -1,5 +1,6 @@
 <?php
 include "config.php";
+session_start();
 
 // if code is set, get access token
 if (isset($_GET['code'])) {
@@ -10,19 +11,24 @@ if (isset($_GET['code'])) {
             'code' => $code
         ]);
         $_SESSION['accessToken'] = $accessToken;
+        $_SESSION['refreshToken'] = $accessToken->getRefreshToken(); //store refresh token so that you can use it later
     } catch (\League\OAuth2\Client\Provider\Exception\IdentityProviderException $e) {
         // Failed to get the access token or user details.
         exit($e->getMessage());
     }
-} 
+
+    header("Location: /");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PHP Demo - Home</title>
 </head>
+
 <body style="background-color: #DEDEDE">
     <div style="max-width: 650px; margin: 16px auto; background-color: #FFFFFF; padding: 16px;">
         <h3>Hello world!</h3>
@@ -31,20 +37,38 @@ if (isset($_GET['code'])) {
         <?php
         if (isset($_SESSION['accessToken'])) {
 
-            //if access token exists in session, attempt to fetch user info
-            $resourceOwner = $provider->getResourceOwner($accessToken);
-            $userInfo = $resourceOwner->toArray();
+            try {
+                //if access token exists in session, attempt to fetch user info
+                $storedAccessToken = $_SESSION['accessToken'];
+                $refreshToken = $storedAccessToken->getRefreshToken();
+                if ($storedAccessToken->hasExpired()) {
 
-            echo "Welcome back " . $userInfo['email'];
-            echo "<br/>";
-            echo '<a href="'.$appUrl.'/logout">Logout</a>';
-            
+                    $newAccesstoken = $provider->getAccessToken('refresh_token', [
+                        'refresh_token' => $_SESSION['refreshToken']
+                    ]);
+
+                    $_SESSION['accessToken'] = $newAccesstoken;
+                    $resourceOwner = $provider->getResourceOwner($newAccesstoken);
+                } else {
+                    $resourceOwner = $provider->getResourceOwner($storedAccessToken);
+                }
+
+                $userInfo = $resourceOwner->toArray();
+
+                echo "Welcome back " . $userInfo['sub']; //outputing sub because it is always present per user, unlike email/phone/username
+                echo "<br/>";
+                echo '<a href="logout.php">Logout</a>';
+            } catch (\League\OAuth2\Client\Provider\Exception\IdentityProviderException $e) {
+                // Failed to get the access token or user details.
+                exit($e->getMessage());
+            }
         } else { ?>
-        <p><a href="login.php">Login/Signup</a></p>
-        
+            <p><a href="login.php">Login/Signup</a></p>
+
         <?php
-        } 
+        }
         ?>
     </div>
 </body>
+
 </html>

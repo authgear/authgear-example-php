@@ -16,6 +16,6 @@ $provider = new \League\OAuth2\Client\Provider\GenericProvider([
     'urlAuthorize'            => $appUrl.'/oauth2/authorize',
     'urlAccessToken'          => $appUrl.'/oauth2/token',
     'urlResourceOwnerDetails' => $appUrl.'/oauth2/userInfo',
-    'scopes' => 'openid'
+    'scopes' => 'openid offline_access'
 ]);
 ?>

@@ -7,9 +7,6 @@ if (!isset($_GET['code'])) {
     // (e.g. state).
     $authorizationUrl = $provider->getAuthorizationUrl();
 
-    // Get the state generated for you and store it to the session.
-    $_SESSION['oauth2state'] = $provider->getState();
-
     // Redirect the user to the authorization URL.
     header('Location: ' . $authorizationUrl);
     exit;
