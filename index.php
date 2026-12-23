@@ -4,6 +4,14 @@ session_start();
 
 // if code is set, get access token
 if (isset($_GET['code'])) {
+    // Reject a callback this browser did not start. The state is single use.
+    $expectedState = $_SESSION['oauth2state'] ?? null;
+    unset($_SESSION['oauth2state']);
+    if (!is_string($_GET['state'] ?? null) || !is_string($expectedState) || !hash_equals($expectedState, $_GET['state'])) {
+        http_response_code(400);
+        exit('Invalid state');
+    }
+
     $code = $_GET['code'];
 
     try {
