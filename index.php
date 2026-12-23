@@ -20,6 +20,7 @@ if (isset($_GET['code'])) {
         ]);
         $_SESSION['accessToken'] = $accessToken;
         $_SESSION['refreshToken'] = $accessToken->getRefreshToken(); //store refresh token so that you can use it later
+        $_SESSION['idToken'] = $accessToken->getValues()['id_token'] ?? null; // id_token_hint for logout
     } catch (\League\OAuth2\Client\Provider\Exception\IdentityProviderException $e) {
         // Failed to get the access token or user details.
         exit($e->getMessage());
