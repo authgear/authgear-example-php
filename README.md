@@ -10,7 +10,7 @@ This example app is written in regular PHP without any framework. It uses Authge
  2. Create an Authgear app, of type OIDC in Authgear Portal.
  3. Clone this project on your local machine by running the following command:
  ```git clone https://github.com/authgear/authgear-example-php.git```
- 4. Add the configuration (`Client ID`, `Client Secret`, `Authgear App URL`, `Redirect URI`) for your Authgear app to the `.env` file.
+ 4. Add the configuration (`Client ID`, `Client Secret`, `Authgear App URL`, `Redirect URI`, `Post Logout Redirect URI`) for your Authgear app to the `.env` file. Register the redirect URI under **Authorized Redirect URIs** and the post logout redirect URI under **Post Logout Redirect URIs** in the Authgear Portal.
  5. Run `composer update`
  6. Run the project on your local PHP/Apache server like XAMPP/WAMP or via CLI
 
